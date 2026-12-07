@@ -34,8 +34,9 @@ declare(strict_types=1);
             },
 
             initVatComponent() {
-                this.vatNumber = this.$el.dataset.initialVat;
-                this.countryId = this.$el.dataset.initialCountry;
+                const form = this.$el.closest('form');
+                this.vatNumber = this.$el.querySelector('[name="vat_id"]')?.value || '';
+                this.countryId = form?.querySelector('[name="country_id"]')?.value || '';
                 this.autoSaveTime = this.$el.dataset.autosaveTime;
                 this.validationEnabled = this.$el.dataset.validationEnabled !== 'false';
             },

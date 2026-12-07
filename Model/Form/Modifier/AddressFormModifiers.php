@@ -78,13 +78,12 @@ class AddressFormModifiers implements EntityFormModifierInterface
             return;
         }
 
-        $vatValue = $vatIdField->getValue();
-        $country = $form->getField('country_id')?->getValue() ?: '';
+        // The wrapper markup must not depend on the VAT number or the country. A reply whose markup differs is
+        // morphed into the form, which resets every field typed while that request was in flight (deferred values
+        // not synced yet) to its server value. initVatComponent() reads both from the form instead.
         $vatIdField->setAttributeForSection('wrapper', 'x-data', 'initVatButton');
         $vatIdField->setAttributeForSection('wrapper', 'x-bind', 'handleEventListeners');
         $vatIdField->setAttributeForSection('wrapper', 'x-init', 'initVatComponent');
-        $vatIdField->setAttributeForSection('wrapper', 'data-initial-vat', $vatValue);
-        $vatIdField->setAttributeForSection('wrapper', 'data-initial-country', $country);
         $vatIdField->setAttributeForSection('wrapper', 'data-autosave-time', '3000');
         $vatIdField->setAttributeForSection(
             'wrapper',

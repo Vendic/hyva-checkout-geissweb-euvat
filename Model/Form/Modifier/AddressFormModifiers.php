@@ -86,6 +86,11 @@ class AddressFormModifiers implements EntityFormModifierInterface
         $vatIdField->setAttributeForSection('wrapper', 'data-initial-vat', $vatValue);
         $vatIdField->setAttributeForSection('wrapper', 'data-initial-country', $country);
         $vatIdField->setAttributeForSection('wrapper', 'data-autosave-time', '3000');
+        $vatIdField->setAttributeForSection(
+            'wrapper',
+            'data-validation-enabled',
+            $this->euvatConfiguration->isValidationEnabled() ? 'true' : 'false'
+        );
 
         if ($vatIdPlaceholder = $this->euvatConfiguration->getConfig(self::EUVAT_VAT_ID_FIELD_PLACEHOLDER_XML_PATH)) {
             $vatIdField->setAttribute('placeholder', $vatIdPlaceholder);

@@ -16,6 +16,7 @@ declare(strict_types=1);
             vatIsValid: false,
             showFrontendMessage: false,
             isLoading: false,
+            validationEnabled: true,
 
             get isVatNumberFilled() {
                 return this.vatNumber.length > 0;
@@ -36,6 +37,7 @@ declare(strict_types=1);
                 this.vatNumber = this.$el.dataset.initialVat;
                 this.countryId = this.$el.dataset.initialCountry;
                 this.autoSaveTime = this.$el.dataset.autosaveTime;
+                this.validationEnabled = this.$el.dataset.validationEnabled !== 'false';
             },
 
             /**
@@ -93,7 +95,7 @@ declare(strict_types=1);
                 this.vatNumber = event.target.value;
                 this.showFrontendMessage = false;
 
-                if (!this.isVatNumberFilled) {
+                if (!this.validationEnabled || !this.isVatNumberFilled) {
                     return;
                 }
 
@@ -120,7 +122,10 @@ declare(strict_types=1);
                     credentials: 'include'
                 })
                     .then(response => {
-                        if (!response.ok) console.warn('GET request failed');
+                        const contentType = response.headers.get('Content-Type') || '';
+                        if (!response.ok || !contentType.includes('application/json')) {
+                            throw new Error(`VAT number validation returned HTTP ${response.status}`);
+                        }
                         return response.json();
                     })
                     .then(data => {
@@ -132,10 +137,12 @@ declare(strict_types=1);
                         }
                     })
                     .catch(error => {
-                        console.error('Error:', error);
+                        console.warn(error.message);
+                        this.requestMessage = '';
+                        this.vatIsValid = false;
                     })
                     .finally(() => {
-                        this.showFrontendMessage = true;
+                        this.showFrontendMessage = this.requestMessage !== '';
                         this.refreshPrices();
                         this.isLoading = false;
                     });
